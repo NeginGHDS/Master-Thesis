@@ -18,10 +18,13 @@ service cloud.firestore {
     }
 
     match /reports/{reportId} {
-      allow read:   if ownsStored();
+      // `resource == null`: reading or deleting a document that does not exist reveals and changes
+      // nothing. Without it, deleting a report that was created and deleted while offline (so it
+      // never reached the server) is refused, and the report stays "Delete Pending" for ever.
+      allow read:   if resource == null || ownsStored();
       allow create: if ownsIncoming();
       allow update: if ownsStored() && ownsIncoming();
-      allow delete: if ownsStored();
+      allow delete: if resource == null || ownsStored();
     }
 
     // Everything else is denied.

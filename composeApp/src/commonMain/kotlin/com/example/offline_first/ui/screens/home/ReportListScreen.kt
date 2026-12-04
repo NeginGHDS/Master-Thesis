@@ -79,7 +79,7 @@ fun ReportListScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text(uiState.displayName.ifBlank { "Offline-First" }, style = MaterialTheme.typography.titleMedium)
+                        Text(uiState.displayName.ifBlank { "CampusFix" }, style = MaterialTheme.typography.titleMedium)
                         if (uiState.email.isNotBlank()) {
                             Text(uiState.email, style = MaterialTheme.typography.bodySmall)
                         }
@@ -91,6 +91,7 @@ fun ReportListScreen(
                             when (val outcome = viewModel.syncNow()) {
                                 is SyncOutcome.UpToDate -> snackbarHostState.showSnackbar("Everything is up to date")
                                 is SyncOutcome.Offline -> snackbarHostState.showSnackbar("No internet connection")
+                                is SyncOutcome.NotAllSynced -> snackbarHostState.showSnackbar("${outcome.waiting} report(s) could not be synced yet")
                                 is SyncOutcome.Synced -> {
                                     snackbarHostState.showSnackbar("Syncing…")
                                     snackbarHostState.showSnackbar("${outcome.count} report(s) synced")
@@ -174,7 +175,7 @@ fun ReportListScreen(
     if (aboutDialogVisible) {
         AlertDialog(
             onDismissRequest = { aboutDialogVisible = false },
-            title = { Text("Offline-First") },
+            title = { Text("CampusFix") },
             text = { Text("Version 1.0\n\nReport local issues and sync them to the cloud when online.") },
             confirmButton = {
                 TextButton(onClick = { aboutDialogVisible = false }) { Text("OK") }

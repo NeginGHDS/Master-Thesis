@@ -157,7 +157,10 @@ class AddReportViewModel(private val container: AppContainer) : ViewModel() {
             }
         } else {
             val now = Clock.System.now().toEpochMilliseconds()
-            val owner = auth.currentUser?.email.orEmpty()
+            // after an offline-only login Firebase has no current user, so fall back to the
+            // e-mail the local login was verified against; otherwise the report would get an
+            // empty owner and never show up in that user's list
+            val owner = auth.currentUser?.email ?: container.sessionStore.localAuthEmail.orEmpty()
             val report = Report(
                 localId = Uuid.random().toString(),
                 remoteId = null,

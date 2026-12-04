@@ -90,3 +90,12 @@ __MACOSX/
 *.ppt
 .claude/
 thesis-latex/
+
+# Thesis documents, presentations and Claude outputs (not part of the app)
+Claude outputs/
+*.pdf
+*.key
+*.docx
+*.doc
+*.pages
+*.zip

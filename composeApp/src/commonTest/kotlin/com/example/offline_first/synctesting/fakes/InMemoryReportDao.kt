@@ -54,6 +54,9 @@ class InMemoryReportDao : ReportDao {
     override fun getByIdFlow(id: Long): Flow<Report?> =
         rows.map { all -> all.firstOrNull { it.id == id } }
 
+    override suspend fun getByLocalId(localId: String): Report? =
+        rows.value.firstOrNull { it.localId == localId }
+
     override suspend fun getPending(): List<Report> =
         rows.value.filter { it.syncStatus == SyncStatus.PENDING }
 

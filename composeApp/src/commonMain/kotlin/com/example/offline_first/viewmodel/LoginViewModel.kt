@@ -57,10 +57,6 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
         _events.value = null
     }
 
-    fun onTwitterClicked() {
-        _events.value = LoginEvent.ShowMessage("Twitter Login")
-    }
-
     fun onSignUpClicked() {
         _events.value = LoginEvent.NavigateToSignUp
     }

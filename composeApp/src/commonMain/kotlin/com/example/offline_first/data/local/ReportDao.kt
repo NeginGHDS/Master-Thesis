@@ -36,6 +36,9 @@ interface ReportDao {
     @Query("SELECT * FROM reports WHERE id = :id LIMIT 1")
     fun getByIdFlow(id: Long): Flow<Report?>
 
+    @Query("SELECT * FROM reports WHERE localId = :localId LIMIT 1")
+    suspend fun getByLocalId(localId: String): Report?
+
     @Query("SELECT * FROM reports WHERE syncStatus = 'PENDING'")
     suspend fun getPending(): List<Report>
 

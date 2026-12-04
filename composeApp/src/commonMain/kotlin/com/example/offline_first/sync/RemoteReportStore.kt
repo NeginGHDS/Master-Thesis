@@ -4,6 +4,7 @@ import com.example.offline_first.data.model.Report
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.FirebaseFirestoreException
 import dev.gitlive.firebase.firestore.FirestoreExceptionCode
+import dev.gitlive.firebase.firestore.Source
 import dev.gitlive.firebase.firestore.code
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.serialization.Serializable
@@ -53,6 +54,12 @@ interface RemoteReportStore {
 
     /** Removes the document at [documentId]. Deleting a document that is not there is not an error. */
     suspend fun delete(documentId: String)
+
+    /** Reads the document at [documentId]; returns null if the server has never seen this report. */
+    suspend fun get(documentId: String): RemoteReport?
+
+    /** Every document owned by [owner], keyed by document ID — what the pull half of sync mirrors. */
+    suspend fun listByOwner(owner: String): Map<String, RemoteReport>
 }
 
 /** Production [RemoteReportStore]: the `reports` collection in Cloud Firestore. */
@@ -69,6 +76,21 @@ class FirestoreReportStore(private val collectionPath: String = "reports") : Rem
 
     override suspend fun delete(documentId: String) = classifying {
         collection.document(documentId).delete()
+    }
+
+    // Source.SERVER on both reads: Firestore's offline cache would otherwise answer with whatever
+    // it last saw, and last-write-wins must compare against the server's copy, not a stale one
+    override suspend fun get(documentId: String): RemoteReport? = classifying {
+        val snapshot = collection.document(documentId).get(Source.SERVER)
+        if (snapshot.exists) snapshot.data<RemoteReport>() else null
+    }
+
+    // filtered by owner because the security rules only let a user read their own reports
+    override suspend fun listByOwner(owner: String): Map<String, RemoteReport> = classifying {
+        collection.where { "owner" equalTo owner }
+            .get(Source.SERVER)
+            .documents
+            .associate { it.id to it.data<RemoteReport>() }
     }
 
     /**

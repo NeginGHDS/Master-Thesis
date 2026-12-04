@@ -13,13 +13,16 @@ import com.example.offline_first.synctesting.fakes.SimulatedRemoteReportStore
  * upload/delete logic and only the two I/O edges (Firestore, Storage) are substituted.
  */
 class SyncTestHarness(
-    initialCondition: NetworkCondition = NetworkCondition.Online()
+    initialCondition: NetworkCondition = NetworkCondition.Online(),
+    // the signed-in user the pull half mirrors; null keeps sync push-only, which is what the
+    // pre-existing scenarios measure (their round-trip counts assume no extra list request)
+    signedInAs: String? = null
 ) {
 
     val dao = InMemoryReportDao()
     val remote = SimulatedRemoteReportStore(initialCondition)
     val photos = RecordingPhotoUploader()
-    val syncManager = SyncManager(dao, photos, remote)
+    val syncManager = SyncManager(dao, photos, remote, currentOwner = { signedInAs })
 
     /** The network the next request will meet. Assign to change conditions mid-scenario. */
     var network: NetworkCondition

@@ -64,6 +64,29 @@ class SimulatedRemoteReportStore(
         docs.remove(documentId)
     }
 
+    override suspend fun get(documentId: String): RemoteReport? {
+        transmit()
+        return docs[documentId]
+    }
+
+    override suspend fun listByOwner(owner: String): Map<String, RemoteReport> {
+        transmit()
+        return docs.filterValues { it.owner == owner }
+    }
+
+    /**
+     * Writes [report] straight into the "server", bypassing the network model — how a test plays
+     * the part of someone editing the document from another device or the Firebase console.
+     */
+    fun editRemotely(documentId: String, report: RemoteReport) {
+        docs[documentId] = report
+    }
+
+    /** Removes a document behind the app's back, as a deletion made elsewhere would. */
+    fun deleteRemotely(documentId: String) {
+        docs.remove(documentId)
+    }
+
     /** Applies the current [condition] to one request: charge its latency, then fail it or let it through. */
     private suspend fun transmit() {
         attempts++

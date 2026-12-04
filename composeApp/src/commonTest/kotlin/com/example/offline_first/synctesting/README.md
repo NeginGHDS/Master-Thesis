@@ -6,7 +6,7 @@ Automated tests for the offline-first sync path. Run them with:
 ./gradlew :composeApp:testDebugUnitTest
 ```
 
-39 tests, all in `commonTest` and all passing on the Android/JVM target.
+48 tests, all in `commonTest` and all passing on the Android/JVM target.
 
 They are written to run on iOS too (`:composeApp:iosSimulatorArm64Test`), but that target does not
 build today — and did not before this suite was added. `:composeApp:compileKotlinIosSimulatorArm64`
@@ -34,6 +34,7 @@ iOS unchanged; nothing in `synctesting/` is Android-specific.
 | `DelayedSyncAfterReconnectTest` | 10 reports created offline, then reconnect | 4 |
 | `SyncWhenBackendUnavailableTest` | Online, but the write is refused | 6 |
 | `LargePendingQueueSyncTest` | 50 and 100 queued reports | 7 |
+| `ConflictResolutionTest` | Same report edited locally and remotely (last-write-wins) | 8 |
 | `SyncDurationByReportCountBenchmark` | Sync time for N = 1, 10, 25, 50, 100 | 4 |
 
 ## PENDING versus FAILED

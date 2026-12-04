@@ -134,15 +134,17 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     /** Returns "Syncing…" style outcome of a manual sync request — mirrors `R.id.action_sync`. */
     suspend fun syncNow(): SyncOutcome {
-        val hasPending = withContext(ioDispatcher) {
-            // FAILED counts as outstanding work too, otherwise a manual sync would answer
-            // "up to date" while a report the server rejected is still sitting there
-            dao.getUnsynced().isNotEmpty() || dao.getDeletedPending().isNotEmpty()
-        }
+        if (!com.example.offline_first.util.isNetworkOnline()) return SyncOutcome.Offline
+        // Always run a full pass, even when nothing is waiting to be uploaded: the pass also
+        // downloads changes made elsewhere (another device or the Firebase Console). Answering
+        // "up to date" without syncing would hide those changes until the next automatic sync.
+        val uploaded = withContext(ioDispatcher) { syncManager.sync() }
+        // reports the server refused, or that could not be sent, are still waiting after the pass
+        val stillWaiting = withContext(ioDispatcher) { dao.getUnsynced().size }
         return when {
-            !hasPending -> SyncOutcome.UpToDate
-            !com.example.offline_first.util.isNetworkOnline() -> SyncOutcome.Offline
-            else -> SyncOutcome.Synced(withContext(ioDispatcher) { syncManager.sync() })
+            stillWaiting > 0 -> SyncOutcome.NotAllSynced(stillWaiting)
+            uploaded == 0 -> SyncOutcome.UpToDate
+            else -> SyncOutcome.Synced(uploaded)
         }
     }
 
@@ -158,4 +160,5 @@ sealed interface SyncOutcome {
     data object UpToDate : SyncOutcome
     data object Offline : SyncOutcome
     data class Synced(val count: Int) : SyncOutcome
+    data class NotAllSynced(val waiting: Int) : SyncOutcome
 }

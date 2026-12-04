@@ -29,7 +29,8 @@ class SessionStore(private val settings: Settings = createSettings()) {
     }
 
     companion object {
-        const val SESSION_DURATION_MS = 60 * 60 * 1000L
+        /** One working day: a technician logs in once at the start of a shift. */
+        const val SESSION_DURATION_MS = 8 * 60 * 60 * 1000L
         private const val KEY_LOGIN_TIME = "login_time"
         private const val KEY_LOCAL_AUTH_EMAIL = "local_auth_email"
     }

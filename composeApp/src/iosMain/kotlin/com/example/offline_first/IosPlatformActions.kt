@@ -94,8 +94,8 @@ fun rememberIosPlatformActions(): PlatformActions {
                     onResult(null)
                 }
             }
-            // Google Sign-In stays the default "not available" stub on iOS — same treatment as the
-            // existing Twitter sign-in placeholder (see ui.App.PlatformActions / migration plan Phase 5).
+            // Google Sign-In stays the default "not available" stub on iOS
+            // (see ui.App.PlatformActions).
         )
     }
 }

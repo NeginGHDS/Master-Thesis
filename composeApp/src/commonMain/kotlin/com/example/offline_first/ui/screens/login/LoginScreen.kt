@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -77,11 +78,12 @@ fun LoginScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .imePadding() // keep the fields above the on-screen keyboard (needed on iOS)
                     .verticalScroll(rememberScrollState())
                     .padding(24.dp),
                 verticalArrangement = Arrangement.Center
             ) {
-                Text("Offline-First", style = MaterialTheme.typography.headlineMedium)
+                Text("CampusFix", style = MaterialTheme.typography.headlineMedium)
                 Text("Sign in to continue", style = MaterialTheme.typography.bodyMedium)
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -132,15 +134,6 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Sign in with Google")
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                OutlinedButton(
-                    onClick = { viewModel.onTwitterClicked() },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Sign in with Twitter")
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))

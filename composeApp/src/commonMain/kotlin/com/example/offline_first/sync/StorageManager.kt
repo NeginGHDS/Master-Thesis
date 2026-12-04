@@ -2,7 +2,6 @@ package com.example.offline_first.sync
 
 import com.example.offline_first.util.readFileBytes
 import dev.gitlive.firebase.Firebase
-import dev.gitlive.firebase.storage.Data
 import dev.gitlive.firebase.storage.storage
 
 class StorageManager : PhotoUploader {
@@ -14,7 +13,7 @@ class StorageManager : PhotoUploader {
         val bytes = readFileBytes(localPath) ?: return null
         return try {
             val ref = storage.reference.child("photos/$localId.jpg")
-            ref.putData(Data(bytes))
+            ref.putData(bytes.toStorageData())
             ref.getDownloadUrl()
         } catch (e: Exception) {
             println("StorageManager: upload failed for $localId: ${e.message}")
